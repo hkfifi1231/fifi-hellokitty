@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>可頌</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <style>
+    body {
+      background-color: #d6eaf8;
+      font-family: "Microsoft JhengHei", sans-serif;
+      padding: 20px;
+    }
+    
+    
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+    .total-box {
+      text-align: right;
+      font-weight: bold;
+      color: #d4380d;
+      margin: 15px 0;
+      font-size: 18px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0 15px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 10px;
+      background: #04AA6D;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .btn-submit:hover {
+      background: #038f5b;
+    }
+    #orderSummary {
+      display: none;
+      background: #f6ffed;
+      border: 1px solid #b7eb8f;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    #resetBtn {
+      margin-top: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>★ Croissant Menu ★</h2>
+
+    <!-- 1. 菜單區 -->
+    <div id="menuSection">
+      <div class="menu-item" data-name="巧克力可頌" data-price="65">
+        <span>巧克力可頌 ($65)</span>
+        <div class="qty-controls">
+          <button type="button" class="qty-btn minus">-</button>
+          <span class="qty-num">0</span>
+          <button type="button" class="qty-btn plus">+</button>
+        </div>
+      </div>
+      <div class="menu-item" data-name="開心果可頌" data-price="80">
+        <span>開心果可頌 ($80)</span>
+        <div class="qty-controls">
+          <button type="button" class="qty-btn minus">-</button>
+          <span class="qty-num">0</span>
+          <button type="button" class="qty-btn plus">+</button>
+        </div>
+      </div>
+      <div class="menu-item" data-name="提拉米蘇可頌" data-price="75">
+        <span>提拉米蘇可頌 ($75)</span>
+        <div class="qty-controls">
+          <button type="button" class="qty-btn minus">-</button>
+          <span class="qty-num">0</span>
+          <button type="button" class="qty-btn plus">+</button>
+        </div>
+      </div>
+      <div class="menu-item" data-name="焦糖可頌" data-price="60">
+        <span>焦糖可頌 ($60)</span>
+        <div class="qty-controls">
+          <button type="button" class="qty-btn minus">-</button>
+          <span class="qty-num">0</span>
+          <button type="button" class="qty-btn plus">+</button>
+        </div>
+      </div>
+
+      <div class="total-box">總金額：$<span id="totalPrice">0</span></div>
+    </div>
+
+    <!-- 2. 表單區 -->
+    <form id="contactForm">
+      <label for="userName">姓名：</label>
+      <input type="text" id="userName" class="form-input" placeholder="例如：陳姸霏" required>
+
+      <label for="userPhone">電話：</label>
+      <input type="tel" id="userPhone" class="form-input" placeholder="例如：0912345678" pattern="[0-9\-+\s]{7,15}" required>
+
+      <button type="submit" class="btn-submit">送出訂單</button>
+    </form>
+
+    
+
+  <script>
+    // 計算總金額
+    function updateTotal() {
+      let total = 0;
+      $(".menu-item").each(function() {
+        const price = Number($(this).data("price"));
+        const qty = Number($(this).find(".qty-num").text());
+        total += price * qty;
+      });
+      $("#totalPrice").text(total);
+    }
+
+    // 加減數量
+    $(".plus").click(function() {
+      const span = $(this).siblings(".qty-num");
+      span.text(Number(span.text()) + 1);
+      updateTotal();
+    });
+
+    $(".minus").click(function() {
+      const span = $(this).siblings(".qty-num");
+      const qty = Number(span.text());
+      if (qty > 0) {
+        span.text(qty - 1);
+        updateTotal();
+      }
+    });
+
+    // 送出表單
+    $("#contactForm").submit(function(e) {
+      e.preventDefault();
+      const list = [];
+
+      $(".menu-item").each(function() {
+        const name = $(this).data("name");
+        const qty = Number($(this).find(".qty-num").text());
+        if (qty > 0) {
+          list.push(`${name} x ${qty}`);
+        }
+      });
+
+      
+
+      const userName = $("#userName").val().trim();
+      const userPhone = $("#userPhone").val().trim();
+      const totalPrice = $("#totalPrice").text();
+
+      $("#summaryContent").html(
+        `<p>姓名：${$("<div>").text(userName).html()}</p>` +
+        `<p>電話：${$("<div>").text(userPhone).html()}</p>` +
+        `<p>品項：${$("<div>").text(list.join("、")).html()}</p>` +
+        `<p>總金額：$${$("<div>").text(totalPrice).html()}</p>`
+      );
+
+      $("#menuSection, #contactForm").hide();
+      $("#orderSummary").show();
+    });
+
+    // 重置按鈕
+    $("#resetBtn").click(function() {
+      $(".qty-num").text("0");
+      updateTotal();
+      $("#contactForm")[0].reset();
+      $("#orderSummary").hide();
+      $("#menuSection, #contactForm").show();
+    });
+  </script>
+</body>
+</html>
